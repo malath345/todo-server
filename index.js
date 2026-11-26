@@ -49,7 +49,8 @@ app.post('/tasks', (req, res) => {
 app.put('/tasks/:id', (req, res) => {
   const task = tasks.find((t) => t.id === Number(req.params.id));
   if (!task) return res.status(404).json({ message: 'Task not found' });
-  task.done = !task.done;
+  if (req.body.title !== undefined) task.title = req.body.title;
+  if (req.body.done !== undefined) task.done = req.body.done;
   res.json(task);
 });
 
