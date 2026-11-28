@@ -1,21 +1,21 @@
-// سيرفر تطبيق المهام اليومية (Node.js + Express)
+// Daily Tasks App server (Node.js + Express)
 const express = require('express');
 const cors = require('cors');
 
 const app = express();
-app.use(cors());          // يسمح للتطبيق يكلم السيرفر
-app.use(express.json());  // يقرأ البيانات اللي تجي بصيغة JSON
+app.use(cors());          // allow the app to call the server
+app.use(express.json());  // read JSON data from requests
 
-// البيانات محفوظة في الذاكرة
+// data is stored in memory
 let users = [];   // { id, name, email, password }
 let tasks = [];   // { id, userId, title, priority, done }
 let nextUserId = 1;
 let nextTaskId = 1;
 
-// صفحة تجربة: افتحي رابط السيرفر في المتصفح
+// test route to check the server is running
 app.get('/', (req, res) => res.send('Todo server is running'));
 
-// تسجيل حساب جديد
+// register a new user
 app.post('/register', (req, res) => {
   const { name, email, password } = req.body;
   if (!name || !email || !password) return res.status(400).json({ message: 'Please fill all fields' });
@@ -25,7 +25,7 @@ app.post('/register', (req, res) => {
   res.json({ id: user.id, name: user.name });
 });
 
-// تسجيل الدخول
+// login
 app.post('/login', (req, res) => {
   const { email, password } = req.body;
   const user = users.find((u) => u.email === email && u.password === password);
@@ -33,12 +33,12 @@ app.post('/login', (req, res) => {
   res.json({ id: user.id, name: user.name });
 });
 
-// جلب مهام المستخدم
+// get all tasks for a user
 app.get('/tasks/:userId', (req, res) => {
   res.json(tasks.filter((t) => t.userId === Number(req.params.userId)));
 });
 
-// إضافة مهمة جديدة
+// add a new task
 app.post('/tasks', (req, res) => {
   const { userId, title, priority } = req.body;
   if (!userId || !title) return res.status(400).json({ message: 'Missing task title' });
@@ -47,7 +47,7 @@ app.post('/tasks', (req, res) => {
   res.json(task);
 });
 
-// تعديل المهمة: العنوان أو الأولوية أو حالة الإنجاز
+// update a task (title, priority or done)
 app.put('/tasks/:id', (req, res) => {
   const task = tasks.find((t) => t.id === Number(req.params.id));
   if (!task) return res.status(404).json({ message: 'Task not found' });
@@ -57,12 +57,12 @@ app.put('/tasks/:id', (req, res) => {
   res.json(task);
 });
 
-// حذف مهمة
+// delete a task
 app.delete('/tasks/:id', (req, res) => {
   tasks = tasks.filter((t) => t.id !== Number(req.params.id));
   res.json({ message: 'Deleted' });
 });
 
-// تشغيل السيرفر
+// start the server
 const PORT = process.env.PORT || 3000;
 app.listen(PORT, () => console.log('Server running on port ' + PORT));
